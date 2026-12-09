@@ -1,6 +1,7 @@
-# Filmu un spēļu katalogs v0.2 (B variants - Tkinter UX un validācija)
+# Filmu un spēļu katalogs v1.0 (B variants - Tkinter)
 import tkinter as tk
 from tkinter import messagebox
+import random
 
 katalogs = [
     {"nosaukums": "Interstellar", "tips": "Filma", "zanrs": "Sci-Fi", "vertejums": 9, "statuss": "Pabeigts"},
@@ -9,7 +10,7 @@ katalogs = [
     {"nosaukums": "Minecraft", "tips": "Spēle", "zanrs": "Sandbox", "vertejums": 8, "statuss": "Pabeigts"}
 ]
 
-# Atjauno sarakstu, parādot arī kārtas numuru, žanru un statusu
+# Atjauno sarakstu, parādot kārtas numuru, nosaukumu, tipu, žanru, vērtējumu un statusu
 def atjaunot_sarakstu():
     saraksta_logs.delete(0, tk.END)
     for indeks, ieraksts in enumerate(katalogs, start=1):
@@ -27,12 +28,10 @@ def pievienot_ierakstu():
     vertejums_teksts = ievade_vertejums.get().strip()
     statuss = statuss_var.get()
 
-    # 1. Tukšu teksta lauku pārbaude
     if nosaukums == "" or zanrs == "":
         messagebox.showerror("Kļūda", "Nosaukums un žanrs nedrīkst būt tukši!")
         return
 
-    # 2. Vērtējuma tipa un robežu (0–10) pārbaude
     try:
         vertejums = int(vertejums_teksts)
         if not (0 <= vertejums <= 10):
@@ -42,7 +41,6 @@ def pievienot_ierakstu():
         messagebox.showerror("Kļūda", "Vērtējuma laukā jāievada vesels skaitlis (0–10)!")
         return
 
-    # Pievieno pārbaudīto ierakstu
     katalogs.append({
         "nosaukums": nosaukums,
         "tips": tips,
@@ -51,7 +49,6 @@ def pievienot_ierakstu():
         "statuss": statuss
     })
 
-    # Notīra ievades laukus un atjauno sarakstu
     ievade_nosaukums.delete(0, tk.END)
     tips_var.set("Filma")
     ievade_zanrs.delete(0, tk.END)
@@ -61,68 +58,122 @@ def pievienot_ierakstu():
 
     messagebox.showinfo("Veiksmīgi", f"Ieraksts '{nosaukums}' pievienots katalogam!")
 
-# Galvenais logs ar fona krāsu
+# 1. jauna funkcija: Atlasa plānotos ierakstus un iesaka vienu nejaušu
+def ieteikt_sovacaram():
+    planotie_ieraksti = []
+    for ieraksts in katalogs:
+        if ieraksts["statuss"] == "Plānots":
+            planotie_ieraksti.append(ieraksts)
+
+    if len(planotie_ieraksti) == 0:
+        messagebox.showinfo("Ieteikums", "Nav neviena plānota ieraksta! Pievieno kādu ar statusu 'Plānots'.")
+    else:
+        izvele = random.choice(planotie_ieraksti)
+        messagebox.showinfo(
+            "Ko skatīties / spēlēt šovakar?",
+            f"Iesaku: {izvele['nosaukums']} ({izvele['tips']}, žanrs: {izvele['zanrs']})"
+        )
+
+# 2. jauna funkcija: Meklē ierakstus pēc nosaukuma vai žanra daļas
+def meklet_kataloga():
+    mekletais_teksts = ievade_meklesana.get().strip().lower()
+    if mekletais_teksts == "":
+        atjaunot_sarakstu()
+        return
+
+    atrastie_ieraksti = []
+    for ieraksts in katalogs:
+        if mekletais_teksts in ieraksts["nosaukums"].lower() or mekletais_teksts in ieraksts["zanrs"].lower():
+            atrastie_ieraksti.append(ieraksts)
+
+    if len(atrastie_ieraksti) == 0:
+        messagebox.showinfo("Meklēšana", "Nekas netika atrasts")
+    else:
+        saraksta_logs.delete(0, tk.END)
+        for indeks, ieraksts in enumerate(atrastie_ieraksti, start=1):
+            teksts = (
+                f"{indeks}. {ieraksts['nosaukums']} | {ieraksts['tips']} | "
+                f"{ieraksts['zanrs']} | {ieraksts['vertejums']}/10 | [{ieraksts['statuss']}]"
+            )
+            saraksta_logs.insert(tk.END, teksts)
+
+# 3. jauna funkcija: Aprēķina kopējo skaitu, vidējo un augstāko vērtējumu (bez sum() un max())
+def paradit_statistiku():
+    kopejais_skaits = len(katalogs)
+    vertejumu_summa = 0
+    novertetie_skaits = 0
+    augstakais_vertejums = -1
+    labakais_nosaukums = ""
+
+    for ieraksts in katalogs:
+        if ieraksts["vertejums"] > 0:
+            vertejumu_summa += ieraksts["vertejums"]
+            novertetie_skaits += 1
+            if ieraksts["vertejums"] > augstakais_vertejums:
+                augstakais_vertejums = ieraksts["vertejums"]
+                labakais_nosaukums = ieraksts["nosaukums"]
+
+    if novertetie_skaits > 0:
+        videjais_vertejums = round(vertejumu_summa / novertetie_skaits, 2)
+        zinojums = (
+            f"Kopējais ierakstu skaits: {kopejais_skaits}\n"
+            f"Novērtētie ieraksti: {novertetie_skaits}\n"
+            f"Vidējais vērtējums: {videjais_vertejums}/10\n"
+            f"Augstākais vērtējums: {labakais_nosaukums} ({augstakais_vertejums}/10)"
+        )
+    else:
+        zinojums = f"Kopējais ierakstu skaits: {kopejais_skaits}\nVēl nav neviena novērtēta ieraksta."
+
+    messagebox.showinfo("Kataloga statistika", zinojums)
+
+# Galvenais logs
 logs = tk.Tk()
-logs.title("Filmu un spēļu katalogs v0.2")
-logs.geometry("560x520")
+logs.title("Filmu un spēļu katalogs v1.0")
+logs.geometry("580x620")
 logs.configure(bg="#f0f4f8")
 
 # Virsraksts
 virsraksts = tk.Label(
     logs,
-    text="Filmu un spēļu katalogs",
+    text="Filmu un spēļu katalogs v1.0",
     font=("Arial", 16, "bold"),
     bg="#f0f4f8",
     fg="#1e293b"
 )
-virsraksts.pack(pady=10)
+virsraksts.pack(pady=8)
+
+# Meklēšanas josla (Frame)
+meklesanas_ramis = tk.Frame(logs, bg="#f0f4f8")
+meklesanas_ramis.pack(pady=4)
+
+ievade_meklesana = tk.Entry(meklesanas_ramis, width=28)
+ievade_meklesana.pack(side=tk.LEFT, padx=5)
+tk.Button(meklesanas_ramis, text="Meklēt", command=meklet_kataloga, bg="#e2e8f0").pack(side=tk.LEFT, padx=3)
+tk.Button(meklesanas_ramis, text="Rādīt visus", command=atjaunot_sarakstu, bg="#e2e8f0").pack(side=tk.LEFT, padx=3)
 
 # Saraksta bloks (Frame)
 saraksta_ramis = tk.Frame(logs, bg="#f0f4f8")
 saraksta_ramis.pack(pady=5)
 
-saraksta_logs = tk.Listbox(saraksta_ramis, width=72, height=10, font=("Consolas", 9))
+saraksta_logs = tk.Listbox(saraksta_ramis, width=74, height=9, font=("Consolas", 9))
 saraksta_logs.pack()
 
-# Ievades formas bloks sakārtots ar .grid()
-formas_ramis = tk.Frame(logs, bg="#e2e8f0", padx=15, pady=15, relief="groove", bd=1)
-formas_ramis.pack(pady=12)
+# Jauno funkciju pogu rāmis
+pogu_ramis = tk.Frame(logs, bg="#f0f4f8")
+pogu_ramis.pack(pady=6)
 
-tk.Label(formas_ramis, text="Nosaukums:", bg="#e2e8f0", font=("Arial", 10)).grid(row=0, column=0, sticky="e", padx=5, pady=4)
-ievade_nosaukums = tk.Entry(formas_ramis, width=25)
-ievade_nosaukums.grid(row=0, column=1, padx=5, pady=4)
-
-tk.Label(formas_ramis, text="Tips:", bg="#e2e8f0", font=("Arial", 10)).grid(row=1, column=0, sticky="e", padx=5, pady=4)
-tips_var = tk.StringVar(value="Filma")
-izvelne_tips = tk.OptionMenu(formas_ramis, tips_var, "Filma", "Spēle")
-izvelne_tips.config(width=19)
-izvelne_tips.grid(row=1, column=1, sticky="w", padx=5, pady=4)
-
-tk.Label(formas_ramis, text="Žanrs:", bg="#e2e8f0", font=("Arial", 10)).grid(row=2, column=0, sticky="e", padx=5, pady=4)
-ievade_zanrs = tk.Entry(formas_ramis, width=25)
-ievade_zanrs.grid(row=2, column=1, padx=5, pady=4)
-
-tk.Label(formas_ramis, text="Vērtējums (0-10):", bg="#e2e8f0", font=("Arial", 10)).grid(row=3, column=0, sticky="e", padx=5, pady=4)
-ievade_vertejums = tk.Entry(formas_ramis, width=25)
-ievade_vertejums.grid(row=3, column=1, padx=5, pady=4)
-
-tk.Label(formas_ramis, text="Statuss:", bg="#e2e8f0", font=("Arial", 10)).grid(row=4, column=0, sticky="e", padx=5, pady=4)
-statuss_var = tk.StringVar(value="Plānots")
-izvelne_statuss = tk.OptionMenu(formas_ramis, statuss_var, "Pabeigts", "Plānots")
-izvelne_statuss.config(width=19)
-izvelne_statuss.grid(row=4, column=1, sticky="w", padx=5, pady=4)
-
-# Pievienošanas poga
 tk.Button(
-    logs,
-    text="Pievienot ierakstu",
-    command=pievienot_ierakstu,
-    bg="#2563eb",
+    pogu_ramis,
+    text="Ko skatīties / spēlēt šovakar?",
+    command=ieteikt_sovacaram,
+    bg="#0284c7",
     fg="white",
-    font=("Arial", 10, "bold"),
-    padx=12,
-    pady=5
-).pack(pady=5)
+    font=("Arial", 9, "bold"),
+    padx=8,
+    pady=4
+).pack(side=tk.LEFT, padx=6)
 
-atjaunot_sarakstu()
-logs.mainloop()
+tk.Button(
+    pogu_ramis,
+    text="Kataloga statistika",
+    command=paradit_
