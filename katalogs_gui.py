@@ -41,7 +41,6 @@ def pievienot_ierakstu():
         messagebox.showerror("Kļūda", "Vērtējuma laukā jāievada vesels skaitlis (0–10)!")
         return
 
-    # Papildu pārbaude: plānotiem ierakstiem vērtējumam jābūt 0, pabeigtiem 1–10
     if statuss == "Plānots" and vertejums != 0:
         messagebox.showerror("Kļūda", "Ierakstam ar statusu 'Plānots' vērtējumam jābūt 0!")
         return
@@ -134,10 +133,23 @@ def paradit_statistiku():
 
     messagebox.showinfo("Kataloga statistika", zinojums)
 
+# 4. jauna funkcija: Izdzēš sarakstā iezīmēto ierakstu
+def dzest_ierakstu():
+    izveletais = saraksta_logs.curselection()
+    if len(izveletais) == 0:
+        messagebox.showwarning("Brīdinājums", "Vispirms noklikšķini uz ieraksta sarakstā, kuru vēlies dzēst!")
+        return
+
+    indekss = izveletais[0]
+    dzestais_nosaukums = katalogs[indekss]["nosaukums"]
+    katalogs.pop(indekss)
+    atjaunot_sarakstu()
+    messagebox.showinfo("Dzēsts", f"Ieraksts '{dzestais_nosaukums}' tika izdzēsts!")
+
 # Galvenais logs
 logs = tk.Tk()
 logs.title("Filmu un spēļu katalogs v1.0")
-logs.geometry("580x620")
+logs.geometry("600x620")
 logs.configure(bg="#f0f4f8")
 
 # Virsraksts
@@ -163,7 +175,7 @@ tk.Button(meklesanas_ramis, text="Rādīt visus", command=atjaunot_sarakstu, bg=
 saraksta_ramis = tk.Frame(logs, bg="#f0f4f8")
 saraksta_ramis.pack(pady=5)
 
-saraksta_logs = tk.Listbox(saraksta_ramis, width=74, height=9, font=("Consolas", 9))
+saraksta_logs = tk.Listbox(saraksta_ramis, width=76, height=9, font=("Consolas", 9))
 saraksta_logs.pack()
 
 # Jauno funkciju pogu rāmis
@@ -179,7 +191,7 @@ tk.Button(
     font=("Arial", 9, "bold"),
     padx=8,
     pady=4
-).pack(side=tk.LEFT, padx=6)
+).pack(side=tk.LEFT, padx=4)
 
 tk.Button(
     pogu_ramis,
@@ -190,7 +202,18 @@ tk.Button(
     font=("Arial", 9, "bold"),
     padx=8,
     pady=4
-).pack(side=tk.LEFT, padx=6)
+).pack(side=tk.LEFT, padx=4)
+
+tk.Button(
+    pogu_ramis,
+    text="Dzēst iezīmēto",
+    command=dzest_ierakstu,
+    bg="#dc2626",
+    fg="white",
+    font=("Arial", 9, "bold"),
+    padx=8,
+    pady=4
+).pack(side=tk.LEFT, padx=4)
 
 # Ievades formas bloks sakārtots ar .grid()
 formas_ramis = tk.Frame(logs, bg="#e2e8f0", padx=15, pady=12, relief="groove", bd=1)
