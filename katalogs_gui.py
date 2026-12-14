@@ -176,4 +176,53 @@ tk.Button(
 tk.Button(
     pogu_ramis,
     text="Kataloga statistika",
-    command=paradit_
+    command=paradit_statistiku,
+    bg="#0d9488",
+    fg="white",
+    font=("Arial", 9, "bold"),
+    padx=8,
+    pady=4
+).pack(side=tk.LEFT, padx=6)
+
+# Ievades formas bloks sakārtots ar .grid()
+formas_ramis = tk.Frame(logs, bg="#e2e8f0", padx=15, pady=12, relief="groove", bd=1)
+formas_ramis.pack(pady=10)
+
+tk.Label(formas_ramis, text="Nosaukums:", bg="#e2e8f0", font=("Arial", 10)).grid(row=0, column=0, sticky="e", padx=5, pady=4)
+ievade_nosaukums = tk.Entry(formas_ramis, width=25)
+ievade_nosaukums.grid(row=0, column=1, padx=5, pady=4)
+
+tk.Label(formas_ramis, text="Tips:", bg="#e2e8f0", font=("Arial", 10)).grid(row=1, column=0, sticky="e", padx=5, pady=4)
+tips_var = tk.StringVar(value="Filma")
+izvelne_tips = tk.OptionMenu(formas_ramis, tips_var, "Filma", "Spēle")
+izvelne_tips.config(width=19)
+izvelne_tips.grid(row=1, column=1, sticky="w", padx=5, pady=4)
+
+tk.Label(formas_ramis, text="Žanrs:", bg="#e2e8f0", font=("Arial", 10)).grid(row=2, column=0, sticky="e", padx=5, pady=4)
+ievade_zanrs = tk.Entry(formas_ramis, width=25)
+ievade_zanrs.grid(row=2, column=1, padx=5, pady=4)
+
+tk.Label(formas_ramis, text="Vērtējums (0-10):", bg="#e2e8f0", font=("Arial", 10)).grid(row=3, column=0, sticky="e", padx=5, pady=4)
+ievade_vertejums = tk.Entry(formas_ramis, width=25)
+ievade_vertejums.grid(row=3, column=1, padx=5, pady=4)
+
+tk.Label(formas_ramis, text="Statuss:", bg="#e2e8f0", font=("Arial", 10)).grid(row=4, column=0, sticky="e", padx=5, pady=4)
+statuss_var = tk.StringVar(value="Plānots")
+izvelne_statuss = tk.OptionMenu(formas_ramis, statuss_var, "Pabeigts", "Plānots")
+izvelne_statuss.config(width=19)
+izvelne_statuss.grid(row=4, column=1, sticky="w", padx=5, pady=4)
+
+# Pievienošanas poga
+tk.Button(
+    logs,
+    text="Pievienot ierakstu",
+    command=pievienot_ierakstu,
+    bg="#2563eb",
+    fg="white",
+    font=("Arial", 10, "bold"),
+    padx=12,
+    pady=5
+).pack(pady=5)
+
+atjaunot_sarakstu()
+logs.mainloop()
