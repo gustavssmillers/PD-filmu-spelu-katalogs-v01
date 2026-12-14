@@ -41,6 +41,14 @@ def pievienot_ierakstu():
         messagebox.showerror("Kļūda", "Vērtējuma laukā jāievada vesels skaitlis (0–10)!")
         return
 
+    # Papildu pārbaude: plānotiem ierakstiem vērtējumam jābūt 0, pabeigtiem 1–10
+    if statuss == "Plānots" and vertejums != 0:
+        messagebox.showerror("Kļūda", "Ierakstam ar statusu 'Plānots' vērtējumam jābūt 0!")
+        return
+    if statuss == "Pabeigts" and vertejums == 0:
+        messagebox.showerror("Kļūda", "Ierakstam ar statusu 'Pabeigts' vērtējumam jābūt no 1 līdz 10!")
+        return
+
     katalogs.append({
         "nosaukums": nosaukums,
         "tips": tips,
